@@ -1,62 +1,62 @@
-import os
-import subprocess
 import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
 import time
 
 
-def run_meshroom(input_folder, output_folder):
-    meshroom_batch_executable = (
-        "/home/gal/Documents/Final Project/Meshroom/meshroom_batch"
-    )
+def run_meshroom(input_folder, output_folder, meshroom=None):
+    executable = meshroom or os.environ.get("MESHROOM_BATCH") or "meshroom_batch"
+    command = [executable, "--input", str(input_folder), "--output", str(output_folder)]
 
-    print("Starting Meshroom processing...")
-    print(f"Input folder: {input_folder}")
-    print(f"Output folder: {output_folder}")
+    try:
+        Path(output_folder).mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        print(f"Could not prepare the output directory: {error}", file=sys.stderr)
+        return 1
 
-    process = subprocess.Popen(
-        [meshroom_batch_executable, "--input", input_folder, "--output", output_folder],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
+    print("Starting Meshroom processing...", flush=True)
+    start = time.monotonic()
+    try:
+        # Inherit both output streams: no shell and no undrained stderr pipe.
+        result = subprocess.run(command, check=False)
+    except FileNotFoundError:
+        print(
+            f"Meshroom executable not found: {executable!r}. "
+            "Use --meshroom, set MESHROOM_BATCH, or put meshroom_batch on PATH.",
+            file=sys.stderr,
+        )
+        return 127
+    except OSError as error:
+        print(f"Could not start Meshroom: {error}", file=sys.stderr)
+        return 126
+    except KeyboardInterrupt:
+        print("Meshroom processing interrupted.", file=sys.stderr)
+        return 130
 
-    while True:
-        output = process.stdout.readline()
-        if process.poll() is not None and output == b"":
-            break
-        if output:
-            print(f"[Meshroom] {output.strip().decode('utf-8')}")
+    if result.returncode != 0:
+        print(f"Meshroom exited with status {result.returncode}.", file=sys.stderr)
+        return result.returncode if result.returncode > 0 else 128 - result.returncode
 
-    process.wait()
-
-    if process.returncode == 0:
-        print("Meshroom processing completed successfully.")
-    else:
-        print("Meshroom processing encountered an error.")
-        _, error_output = process.communicate()
-        print(f"Error details: {error_output.decode('utf-8')}")
-
-    print("Finished processing.")
+    print(f"Meshroom processing completed in {time.monotonic() - start:.2f} seconds.")
+    return 0
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Process images with Meshroom to generate a point cloud."
     )
     parser.add_argument("input_folder", help="Directory containing the input images.")
+    parser.add_argument("output_folder", help="Directory for the Meshroom output.")
     parser.add_argument(
-        "output_folder", help="Directory to save the output point cloud."
+        "--meshroom",
+        metavar="EXECUTABLE",
+        help="Meshroom batch executable (default: MESHROOM_BATCH, then meshroom_batch on PATH).",
     )
+    args = parser.parse_args(argv)
+    return run_meshroom(args.input_folder, args.output_folder, args.meshroom)
 
-    args = parser.parse_args()
 
-    if not os.path.exists(args.output_folder):
-        print(f"Output folder '{args.output_folder}' does not exist. Creating it now.")
-        os.makedirs(args.output_folder)
-
-    print("Preparing to run Meshroom...")
-    start_time = time.time()
-
-    run_meshroom(args.input_folder, args.output_folder)
-
-    end_time = time.time()
-    print(f"Total processing time: {end_time - start_time:.2f} seconds")
+if __name__ == "__main__":
+    sys.exit(main())
