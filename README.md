@@ -1,91 +1,27 @@
+# Video-to-Point-Cloud Pipeline
 
-# Final Project Photogrammetry
+Computer science capstone at Ariel University. The goal was to turn recorded footage into a combined 3D point cloud. The Python scripts handle frame selection and orchestrate the reconstruction and merge tools rather than reimplementing photogrammetry.
 
-This project aims to develop a comprehensive photogrammetry processing pipeline using Python. The pipeline automates the process from video frames to high-quality point clouds and merges multiple point clouds into a final consolidated model. This `README.md` provides an overview of the project, tools, installation steps, and usage instructions.
+![Combined point-cloud output from the capstone](PointClouds%20Screenshots/v1_v2_v3_v4_ply.png)
 
----
+## Pipeline
 
-## Table of Contents
-- [Project Overview](#project-overview)
-- [Features](#features)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Tools and Workflow](#tools-and-workflow)
-  - [Tool 1: video2Images.py](#tool-1-video2imagespy)
-  - [Tool 2: images2PointCloud.py](#tool-2-images2pointcloudpy)
-  - [Tool 3: combinePointCloud.py](#tool-3-combinepointcloudpy)
+| Stage | Implementation | Output |
+| --- | --- | --- |
+| Select frames | [video2Images.py](video2Images.py) uses OpenCV and compares frame quality and motion. | Candidate image frames |
+| Reconstruct | [images2PointCloud.py](images2PointCloud.py) calls Meshroom. | Reconstruction output |
+| Align and combine | [combinePointClouds.py](combinePointClouds.py) calls CloudCompare with an ICP alignment step. | Combined model |
 
----
+## Try it
 
-## Project Overview
+Install the Python packages in [requirements.txt](requirements.txt). Meshroom and CloudCompare are separate dependencies; check the paths used by the wrappers before trying their full pipeline. The Meshroom wrapper currently expects a machine-specific executable path. Set it for your machine before running that stage; CloudCompare must be discoverable on your path. The commands below show the supported syntax without running the external programs.
 
-This project was developed as Final Project at Ariel University's School of Computer Science. The goal is to process videos into point clouds, merging them to create high-resolution, cohesive 3D models. The tools use open-source libraries and photogrammetry software to maximize efficiency and automate repetitive tasks.
-
-## Features
-
-- **Frame Extraction**: Extracts high-quality frames from video, minimizing blur and maximizing overlap.
-- **Point Cloud Generation**: Converts image frames into point clouds using Meshroom.
-- **Point Cloud Merging**: Merges multiple point clouds using CloudCompare’s Iterative Closest Point (ICP) algorithm.
-
-## Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/GalHillel/Final-Project-PhotoGrammetry.git
-   cd Final-Project-PhotoGrammetry
-   ```
-2. Install dependencies (Python 3.x and required packages):
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Ensure that [Meshroom](https://alicevision.org/#meshroom) and [CloudCompare](https://www.cloudcompare.org/) are installed and added to your system's PATH.
-
-## Usage
-
-### General Workflow
-
-1. **Extract frames**: Run `video2Images.py` to capture the best frames from video.
-2. **Generate Point Clouds**: Use `images2PointCloud.py` to process frames and generate point clouds.
-3. **Merge Point Clouds**: Run `combinePointCloud.py` to consolidate multiple point clouds into a single model.
-
----
-
-## Tools and Workflow
-
-### Tool 1: `video2Images.py`
-
-**Description**: Extracts frames from video files with an emphasis on quality and overlap.
-
-**Core Functions**:
-- `calculate_sharpness`: Calculates frame clarity.
-- `estimate_motion`: Measures frame-to-frame motion.
-- `capture_best_frames`: Saves selected frames to a specified directory.
-
-**Usage**:
 ```bash
-python video2Images.py --input <path_to_video> --output <output_folder>
+python video2Images.py --help
+python images2PointCloud.py --help
+python combinePointClouds.py --help
 ```
 
-### Tool 2: `images2PointCloud.py`
+Results depend on capture quality, overlap, scene geometry, and the external tool versions. This is a capstone pipeline and not a reproducibility or accuracy benchmark.
 
-**Description**: Generates point clouds from extracted images using Meshroom.
-
-**Key Features**:
-- Batch processing of images.
-- Error handling and real-time Meshroom output capture.
-
-**Usage**:
-```bash
-python images2PointCloud.py --input <images_folder> --output <output_folder>
-```
-
-### Tool 3: `combinePointCloud.py`
-
-**Description**: Merges multiple point clouds using CloudCompare's CLI and saves the final result.
-
-**Usage**:
-```bash
-python combinePointCloud.py --input <path_to_point_cloud1> <path_to_point_cloud2> --output <output_folder>
-```
-
----
+[Capstone report](Final_Project.pdf) · [Output examples](PointClouds%20Screenshots/) · [Sample point clouds](PointClouds/)
