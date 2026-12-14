@@ -14,7 +14,7 @@ Computer science capstone at Ariel University. The goal was to turn recorded foo
 
 ## Try it
 
-Install the Python packages in [requirements.txt](requirements.txt). Meshroom and CloudCompare are separate dependencies; check the paths used by the wrappers before trying their full pipeline. The Meshroom wrapper currently expects a machine-specific executable path. Set it for your machine before running that stage; CloudCompare must be discoverable on your path. The commands below show the supported syntax without running the external programs.
+Install the Python packages in [requirements.txt](requirements.txt). Meshroom and CloudCompare are separate dependencies. With `meshroom_batch` on your PATH, run `python images2PointCloud.py "input images" "meshroom output"`. Otherwise pass `--meshroom "/path/to/meshroom_batch"` or set `MESHROOM_BATCH` to the executable. An explicit flag takes precedence over the environment variable and PATH. The wrapper returns a nonzero status if Meshroom cannot start or reports an error. CloudCompare must be discoverable on your PATH for the merge step. The commands below show the supported syntax without running the external programs.
 
 ```bash
 python video2Images.py --help
