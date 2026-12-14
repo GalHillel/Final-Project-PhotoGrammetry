@@ -12,15 +12,20 @@ Computer science capstone at Ariel University. The goal was to turn recorded foo
 | Reconstruct | [images2PointCloud.py](images2PointCloud.py) calls Meshroom. | Reconstruction output |
 | Align and combine | [combinePointClouds.py](combinePointClouds.py) calls CloudCompare with an ICP alignment step. | Combined model |
 
-## Try it
-
-Install the Python packages in [requirements.txt](requirements.txt). Meshroom and CloudCompare are separate dependencies. With `meshroom_batch` on your PATH, run `python images2PointCloud.py "input images" "meshroom output"`. Otherwise pass `--meshroom "/path/to/meshroom_batch"` or set `MESHROOM_BATCH` to the executable. An explicit flag takes precedence over the environment variable and PATH. The wrapper returns a nonzero status if Meshroom cannot start or reports an error. CloudCompare must be discoverable on your PATH for the merge step. The commands below show the supported syntax without running the external programs.
+## Run the pipeline locally
 
 ```bash
-python video2Images.py --help
-python images2PointCloud.py --help
-python combinePointClouds.py --help
+python -m pip install -r requirements.txt
+python video2Images.py input.mp4 frames 60
+python images2PointCloud.py frames reconstruction
+python combinePointClouds.py first-mesh.obj second-mesh.obj combined model
 ```
+
+- **Frame selection:** OpenCV scores sharpness with Laplacian variance and estimates motion with Farnebäck optical flow. Tune `--sharpness_threshold` and `--motion_threshold` to balance frame quality with view overlap.
+- **Reconstruction:** install Meshroom separately. Put `meshroom_batch` on PATH, set `MESHROOM_BATCH`, or pass `--meshroom /path/to/meshroom_batch`.
+- **Alignment and merging:** install CloudCompare separately and put it on PATH. The wrapper expects a `texturedMesh_MERGED*.bin` result; this is not a general-purpose point-cloud merge command. The paths above are illustrative, not bundled inputs.
+
+For a review, compare which frames survive two different thresholds and explain how ICP depends on a good starting alignment and enough shared geometry. Use capture footage you own or have permission to share.
 
 Results depend on capture quality, overlap, scene geometry, and the external tool versions. This is a capstone pipeline and not a reproducibility or accuracy benchmark.
 
